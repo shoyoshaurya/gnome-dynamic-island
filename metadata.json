@@ -1,0 +1,17 @@
+{
+  "name": "Dynamic Island",
+  "description": "Apple-inspired fluid, translucent liquid-glass Dynamic Island for GNOME Shell featuring MPRIS media controls, notifications, quick calendar, and system status.",
+  "uuid": "dynamic-island@shoyoshaurya",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "url": "https://github.com/shoyoshaurya/gnome-dynamic-island",
+  "settings-schema": "org.gnome.shell.extensions.dynamic-island",
+  "version": 51
+}

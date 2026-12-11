@@ -1,0 +1,1170 @@
+/* Dynamic Island for GNOME Shell 50
+ * Even Dark Translucent Aesthetic
+ * UUID: dynamic-island@shoyoshaurya
+ *
+ * Flat, evenly distributed dark translucency: one uniform fill over the
+ * Shell.BlurEffect frost, thin rim only. No gradient sheens, no white
+ * inset highlights, no outer shadows - those read as a white mask or a
+ * top-down falloff instead of true transparency.
+ */
+
+.dynamic-island-container {
+    /* No background here on purpose: the frost + glass tint are drawn by
+       RoundedBlurEffect on the dedicated .dynamic-island-blur-layer child
+       (see _buildIslandUI). Painting a fill on this root would sit UNDER the
+       blurred child and hide it. The border/radius stay here so they clip to
+       the pill. */
+    background-color: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    font-family: Cantarell, Sans-Serif;
+}
+
+/* Frosted background: hosts the RoundedBlurEffect that captures, blurs and
+   rounded-masks the stage backdrop. The glass tint is applied inside the
+   effect's shader (see _refreshIslandStyle) so it follows the rounded mask
+   exactly; this layer itself stays transparent and full-bleed. */
+.dynamic-island-blur-layer {
+    background-color: transparent;
+}
+
+/* Backgrounds are intentionally NOT set on the container: the frost +
+   glass tint live on the .dynamic-island-blur-layer child. A fill here
+   would paint UNDER that child and hide the blur. */
+.dynamic-island-container:hover {
+    border-color: rgba(255, 255, 255, 0.20);
+}
+
+.dynamic-island-container.expanded {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 30px;
+}
+
+/* While the pill is actively resizing (expand/collapse or idle<->playing
+ * width change), the box-shadow is stripped - recomputing a large blurred
+ * shadow every frame of a resize is expensive, and for ~200ms it isn't
+ * missed. Restored the instant the animation completes. */
+.dynamic-island-container.animating {
+    box-shadow: none;
+}
+
+/* Collapsed View - Idle (just the clock, dead-centered via a stacked St.Bin) */
+.dynamic-island-collapsed-content {
+    padding: 0 12px;
+}
+
+.dynamic-island-time-label {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* Collapsed View - Now Playing mini pill */
+.dynamic-island-collapsed-playing-content {
+    spacing: 8px;
+    padding: 0 10px;
+}
+
+.dynamic-island-mini-art-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 9px;
+    background-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.dynamic-island-mini-title-label {
+    font-size: 9pt;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.dynamic-island-mini-wave {
+    spacing: 2px;
+    padding-left: 6px;
+}
+
+.dynamic-island-mini-wave-bar {
+    border-radius: 2px;
+    background-color: #38bdf8;
+}
+
+/* Collapsed pill battery readout next to the clock */
+.dynamic-island-collapsed-battery {
+    spacing: 3px;
+    padding-left: 2px;
+}
+
+.dynamic-island-collapsed-battery-label {
+    font-size: 8pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Expanded Card Layout: page content (left) + dot pager (right, flush to
+ * the edge) */
+.dynamic-island-expanded-box {
+    padding: 8px 8px 8px 12px;
+    spacing: 4px;
+}
+
+/* pagesContainer now spans the full expandedBox width (dots overlay on top
+ * as an independent element, not a flex sibling) - this reserves visual
+ * space on the right so page content never renders under the dots. */
+/* Density follows island height automatically (see _applyDensity):
+ * tall islands spread content out, small ones stay tight. */
+.density-comfortable .dynamic-island-system-page {
+    spacing: 6px;
+}
+
+.density-comfortable .dynamic-island-status-row {
+    padding: 5px 6px;
+}
+
+.density-comfortable .dynamic-island-wallpaper-page {
+    spacing: 8px;
+}
+
+.density-comfortable .dynamic-island-notif-row {
+    margin-bottom: 6px;
+}
+
+.density-spacious .dynamic-island-system-page {
+    spacing: 12px;
+}
+
+.density-spacious .dynamic-island-status-row {
+    padding: 8px 6px;
+}
+
+.density-spacious .dynamic-island-wallpaper-page {
+    spacing: 12px;
+}
+
+.density-spacious .dynamic-island-notif-row {
+    margin-bottom: 8px;
+    padding: 8px 12px;
+}
+
+/* Media Tab: [cover 96x96 | text + controls column] over a bottom-pinned
+ * progress row. Text lines are fixed-width marquee viewports, controls are
+ * centered in the column beside the cover. */
+.dynamic-island-media-row {
+    spacing: 0px;
+    /* Symmetric insets (12+5 left == 8+9 right): cover, controls and the
+       progress row all sit centered with equal margins to the island edge. */
+    padding: 0 9px 0 5px;
+}
+
+.dynamic-island-media-upper {
+    spacing: 10px;
+    padding-top: 4px;
+}
+
+.dynamic-island-media-right {
+    spacing: 2px;
+}
+
+.dynamic-island-marquee-viewport {
+    background-color: transparent;
+}
+
+.dynamic-island-media-controls {
+    spacing: 16px;
+    padding: 0 0 5px 0;
+}
+
+/* Scoped so the wallpaper page's buttons keep their own size. */
+.dynamic-island-media-controls .dynamic-island-control-btn {
+    width: 38px;
+    height: 38px;
+}
+
+.dynamic-island-media-controls .dynamic-island-play-btn {
+    width: 40px;
+    height: 40px;
+}
+
+.dynamic-island-art-box {
+    /* size + corner radius are set from JS (see _applyArtSize) */
+    margin: 0;
+    border-radius: 22px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30),
+                0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.dynamic-island-art-fallback-icon {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.dynamic-island-track-title {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.dynamic-island-track-artist {
+    font-size: 9pt;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.dynamic-island-controls-row {
+    spacing: 14px;
+    padding: 2px 0;
+}
+
+.dynamic-island-control-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: none;
+    transition-duration: 150ms;
+}
+
+.dynamic-island-control-btn:hover,
+.dynamic-island-control-btn:focus {
+    background-color: rgba(255, 255, 255, 0.20);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.dynamic-island-play-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    background-gradient-direction: vertical;
+    background-gradient-start: #ffffff;
+    background-gradient-end: #d7e0ea;
+    color: #0b0f17;
+    border: none;
+    box-shadow: none;
+    transition-duration: 150ms;
+}
+
+.dynamic-island-play-btn:hover,
+.dynamic-island-play-btn:focus {
+    background-color: #f8fafc;
+    background-gradient-start: #ffffff;
+    background-gradient-end: #e9f0f8;
+    box-shadow: none;
+}
+
+.dynamic-island-progress-row {
+    spacing: 8px;
+    margin-bottom: 1px;
+}
+
+.dynamic-island-timestamp-label {
+    font-size: 8pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.dynamic-island-progress-hit-area,
+.dynamic-island-progress-hit-area:hover,
+.dynamic-island-progress-hit-area:focus,
+.dynamic-island-progress-hit-area:active {
+    height: 20px;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.dynamic-island-progress-bg,
+.dynamic-island-progress-bg:hover,
+.dynamic-island-progress-bg:focus,
+.dynamic-island-progress-bg:active {
+    height: 5px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.20);
+    border: none;
+    box-shadow: none;
+}
+
+.dynamic-island-progress-fill {
+    height: 5px;
+    border-radius: 9999px;
+    background-color: #38bdf8;
+    box-shadow: none;
+}
+
+.dynamic-island-progress-thumb {
+    border-radius: 9999px;
+    background-color: #ffffff;
+    box-shadow: none;
+}
+
+/* Notifications Page */
+.dynamic-island-notif-page {
+    spacing: 0px;
+    padding: 0 2px;
+}
+
+/* height is set from JS: exactly three rows are visible */
+.dynamic-island-notif-scroll {
+}
+
+.dynamic-island-notif-row {
+    spacing: 10px;
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    border-radius: 16px;
+}
+
+.dynamic-island-notif-group {
+    spacing: 8px;
+    padding: 6px 4px 2px 4px;
+}
+
+.dynamic-island-notif-group-label {
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.dynamic-island-notif-group-clear {
+    font-size: 8pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.5);
+    padding: 1px 10px;
+    border-radius: 9999px;
+    background-color: transparent;
+    transition-duration: 150ms;
+}
+
+.dynamic-island-notif-group-clear:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.dynamic-island-notif-icon-tile {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.13);
+}
+
+.dynamic-island-notif-actions {
+    spacing: 6px;
+    padding-top: 4px;
+}
+
+.dynamic-island-notif-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: #38bdf8;
+    margin-bottom: 4px;
+}
+
+.dynamic-island-notif-app {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.dynamic-island-notif-body {
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.dynamic-island-notif-time {
+    font-size: 8pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    padding-left: 8px;
+}
+
+.dynamic-island-clear-btn {
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.75);
+    padding: 3px 14px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition-duration: 150ms;
+}
+
+.dynamic-island-clear-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+/* Calendar Page */
+.dynamic-island-calendar-card {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 22px;
+    padding: 12px 16px;
+    spacing: 4px;
+}
+
+.dynamic-island-clock-big-label {
+    font-size: 18pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* Weather block on the right side of the calendar card */
+.dynamic-island-weather-btn {
+    border-radius: 14px;
+    transition-duration: 150ms;
+}
+
+.dynamic-island-weather-btn:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+.dynamic-island-weather-box {
+    spacing: 2px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* System Page */
+.dynamic-island-system-page {
+    spacing: 1px;
+    padding: 0 6px;
+}
+
+/* Wallpaper Slideshow */
+.dynamic-island-wallpaper-page {
+    spacing: 4px;
+    padding: 4px 6px 8px;
+}
+
+.dynamic-island-wallpaper-header {
+    spacing: 12px;
+}
+
+.dynamic-island-wallpaper-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    /* Transparent + borderless on purpose: the wallpaper keeps its own
+     * aspect ratio, so any tile background here would peek out around the
+     * image as a fake "back border". The icon itself fills the tile. */
+    background-color: transparent;
+    border: none;
+}
+
+.dynamic-island-wallpaper-bottom-row {
+    spacing: 8px;
+    padding-top: 2px;
+}
+
+.dynamic-island-wallpaper-icon {
+    color: rgba(255, 255, 255, 0.75);
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.dynamic-island-wallpaper-filename {
+    font-size: 9pt;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.dynamic-island-wallpaper-controls-label {
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    padding-top: 2px;
+}
+
+.dynamic-island-status-row {
+    spacing: 10px;
+    padding: 3px 6px;
+}
+
+.dynamic-island-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.30);
+}
+
+.dynamic-island-status-dot.on {
+    background-color: #34d399;
+    box-shadow: 0 0 6px #34d399;
+}
+
+.dynamic-island-status-dot.off {
+    background-color: #f87171;
+    box-shadow: 0 0 5px #f87171;
+}
+
+.dynamic-island-status-label {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.dynamic-island-status-value-text {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.dynamic-island-status-value {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+
+/* ---- Notifications: compact card, list rows, footer ------------------- */
+.dynamic-island-notif-card {
+    margin: 0 4px;
+    padding: 10px 14px;
+    border-radius: 20px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(120, 190, 255, 0.26);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.14),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.dynamic-island-notif-card-tile {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+}
+
+.dynamic-island-notif-item {
+    padding: 3px 8px;
+}
+
+.dynamic-island-notif-item-tile {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+}
+
+.dynamic-island-notif-appname {
+    font-size: 8pt;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.58);
+}
+
+.dynamic-island-notif-time2 {
+    font-size: 8pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.50);
+    padding-left: 8px;
+}
+
+.dynamic-island-notif-unread {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: #38bdf8;
+}
+
+.dynamic-island-notif-title-big {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.dynamic-island-notif-body-big {
+    font-size: 9pt;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.66);
+}
+
+.dynamic-island-notif-line {
+    font-size: 9pt;
+    color: #ffffff;
+}
+
+/* Hover actions: overlay on the right of the hovered notification only. */
+.dynamic-island-notif-actions-overlay {
+    spacing: 6px;
+    padding: 3px 4px 3px 16px;
+    border-radius: 14px;
+    background-color: rgba(14, 22, 40, 0.94);
+}
+
+.dynamic-island-notif-action {
+    font-size: 8pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+    padding: 2px 10px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition-duration: 150ms;
+}
+
+.dynamic-island-notif-action:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+}
+
+/* Footer: thin dashes (never dots) + a small Clear in the corner. */
+.dynamic-island-notif-dashes {
+    spacing: 5px;
+    padding-bottom: 3px;
+}
+
+.dynamic-island-notif-dash {
+    width: 15px;
+    height: 2px;
+    border-radius: 1px;
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+.dynamic-island-notif-dash.active {
+    background-color: rgba(255, 255, 255, 0.95);
+}
+
+.dynamic-island-notif-clear-mini {
+    height: 20px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    transition-duration: 150ms;
+}
+
+.dynamic-island-notif-clear-mini:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* ---- Full-tab notification (single card uses the whole tab) ------------ */
+.dynamic-island-notif-full {
+    padding: 12px 22px 8px 19px;
+}
+
+.dynamic-island-notif-full-tile {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+}
+
+.dynamic-island-notif-full-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background-color: #5ec3ff;
+}
+
+.dynamic-island-notif-full .dynamic-island-notif-appname {
+    font-size: 9pt;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.64);
+}
+
+.dynamic-island-notif-full-time {
+    font-size: 9pt;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.64);
+}
+
+.dynamic-island-notif-chevron {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition-duration: 150ms;
+}
+
+.dynamic-island-notif-chevron:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.dynamic-island-notif-pill {
+    height: 28px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition-duration: 150ms;
+}
+
+.dynamic-island-notif-pill:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+
+.dynamic-island-notif-pill-icon {
+    color: #ffffff;
+}
+
+.dynamic-island-notif-pill-label {
+    font-size: 9.5pt;
+    font-weight: 500;
+    color: #ffffff;
+}
+
+/* ---- Notifications v3: full-tab card, growing 3-row list ---------------- */
+.dynamic-island-notif-full {
+    /* right padding keeps text clear of the time/arrow corner */
+    padding: 10px 44px 4px 19px;
+}
+
+.dynamic-island-notif-appname-sm {
+    font-size: 8pt;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.dynamic-island-notif-full-time {
+    font-size: 8pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    padding-left: 8px;
+}
+
+.dynamic-island-notif-body-big {
+    font-size: 9pt;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.80);
+}
+
+.dynamic-island-notif-pill {
+    height: 26px;
+    padding: 0 11px;
+}
+
+.dynamic-island-notif-pill-label {
+    font-size: 9pt;
+}
+
+/* List rows: hover highlight, separators are set from JS. */
+.dynamic-island-notif-item {
+    padding: 0 44px 0 8px;
+    border-radius: 12px;
+    transition-duration: 150ms;
+}
+
+.dynamic-island-notif-item:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.dynamic-island-notif-item-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.dynamic-island-notif-item-body {
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.68);
+}
+
+/* Arrow (and the list's clear button): same circle, top or bottom right. */
+.dynamic-island-notif-arrow {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    margin: 6px 8px 6px 0;
+    transition-duration: 150ms;
+}
+
+.dynamic-island-notif-arrow:hover {
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* The list's only indicator: a thin scrollbar (no dashes). */
+.dynamic-island-notif-scrollbar {
+    width: 3px;
+    margin: 7px 3px 0 0;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.dynamic-island-notif-scrollthumb {
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.40);
+}
+
+/* ===== Cubie sub-module ===== */
+/* Cubie - liquid-glass cube island + app-grid tab */
+
+.cubie-container {
+    background: transparent;
+    border: none;
+}
+
+.cubie-blur-layer {
+    background: transparent;
+}
+
+/* The cube body: rounded square with a glass rim (pure CSS so it follows the curve) */
+.cubie-cube {
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.25),
+                0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Live equalizer bars inside the cube */
+.cubie-eq {
+    spacing: 3px;
+}
+
+.cubie-eq-bar {
+    width: 4px;
+    height: 22px;
+    border-radius: 2px;
+    background: linear-gradient(to top, rgba(120, 200, 255, 0.95), rgba(255, 255, 255, 0.95));
+    transform-origin: center bottom;
+}
+
+/* App-grid tab that appears after the merge */
+.cubie-grid-panel {
+    background: transparent;
+}
+
+.cubie-grid-card {
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.25),
+                0 8px 30px rgba(0, 0, 0, 0.45);
+    padding: 16px;
+}
+
+.cubie-grid {
+    spacing: 10px;
+}
+
+.cubie-app {
+    width: 54px;
+    height: 58px;
+    border-radius: 14px;
+    background: transparent;
+    border: none;
+    padding: 4px;
+}
+
+.cubie-app:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.cubie-app-icon {
+    width: 40px;
+    height: 40px;
+}
+
+/* Right-click expanded context card */
+.cubie-ctx-card {
+    border-radius: 26px;
+    background: rgba(20, 20, 24, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.30),
+                0 10px 40px rgba(0, 0, 0, 0.55);
+    padding: 14px;
+}
+
+.cubie-ctx-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: #ffffff;
+}
+
+.cubie-ctx-option {
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    color: #f0f0f5;
+}
+
+.cubie-ctx-option:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.cubie-win {
+    width: 190px;
+    height: 110px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 8px;
+}
+
+.cubie-win-title {
+    font-size: 11px;
+    color: #e6e6ee;
+}
+
+.cubie-win-actions {
+    spacing: 2px;
+}
+
+.cubie-win-action {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #ffffff;
+}
+
+.cubie-win-action:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+/* ---- Cubie hidden tab (inside the island) ------------------------------ */
+.cubie-char { spacing: 6px; }
+
+.cubie-eye {
+    width: 5px;
+    height: 8px;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.92);
+}
+
+.cubie-page { padding: 0 2px; }
+
+.cubie-caption {
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.70);
+}
+
+.cubie-tile {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition-duration: 150ms;
+}
+
+.cubie-tile:hover {
+    background-color: rgba(255, 255, 255, 0.17);
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.cubie-run-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background-color: #5ec3ff;
+}
+
+.cubie-preview {
+    border-radius: 14px;
+    background-color: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cubie-win-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background-color: rgba(20, 28, 46, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition-duration: 150ms;
+}
+
+.cubie-win-btn:hover { background-color: rgba(255, 255, 255, 0.28); }
+
+.cubie-chip {
+    height: 18px;
+    padding: 0 9px;
+    border-radius: 9999px;
+    font-size: 8pt;
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.cubie-chip.active { background-color: rgba(255, 255, 255, 0.30); }
+
+.cubie-back {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cubie-back:hover { background-color: rgba(255, 255, 255, 0.24); }
+
+.cubie-detail-name {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.cubie-opt {
+    height: 26px;
+    padding: 0 12px;
+    border-radius: 13px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+    font-size: 9.5pt;
+    font-weight: 500;
+    transition-duration: 150ms;
+}
+
+.cubie-opt:hover { background-color: rgba(255, 255, 255, 0.19); }
+
+.cubie-icon-white { color: #ffffff; }
+
+
+/* ---- Cubie v2: icon-only quick apps, tooltip, glass shared with the pill -- */
+.cubie-tile {
+    width: 46px;
+    height: 50px;
+    border-radius: 12px;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.cubie-tile:hover,
+.cubie-tile:focus {
+    background-color: transparent;
+    border: none;
+}
+
+.cubie-tip {
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background-color: rgba(18, 24, 38, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 8.5pt;
+    font-weight: 600;
+}
+
+
+/* ---- window dots under the Cubie preview ---- */
+.cubie-dot {
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.38);
+}
+
+.cubie-dot.active { background-color: rgba(255, 255, 255, 0.95); }
+
+
+/* ---- Cubie clipboard mode ---- */
+.cubie-clip {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition-duration: 120ms;
+}
+
+.cubie-clip:hover,
+.cubie-clip:focus {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.cubie-clip-text {
+    font-size: 9.5pt;
+    color: #ffffff;
+}
+
+.cubie-clip-clear {
+    height: 20px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    font-size: 8.5pt;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.cubie-clip-clear:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+
+/* ---- Cubie clipboard: search, rows with actions, footer ---- */
+.cubie-search {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+    font-size: 9.5pt;
+    caret-color: #ffffff;
+    selection-background-color: rgba(94, 195, 255, 0.45);
+    spacing: 8px;
+}
+
+.cubie-search:focus {
+    border-color: rgba(94, 195, 255, 0.65);
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.cubie-search StLabel.hint-text { color: rgba(255, 255, 255, 0.5); }
+
+.cubie-clip-row {
+    padding: 0 6px 0 4px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.06);
+    spacing: 2px;
+    transition-duration: 120ms;
+}
+
+.cubie-clip-row:hover { background-color: rgba(255, 255, 255, 0.14); }
+
+.cubie-clip-main { padding: 0 6px; }
+
+.cubie-clip-radio {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+}
+
+.cubie-clip-radio.on {
+    background-color: #5ec3ff;
+    border-color: #5ec3ff;
+}
+
+.cubie-clip-type { color: rgba(255, 255, 255, 0.45); padding: 0 4px; }
+
+.cubie-clip-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    color: rgba(255, 255, 255, 0.72);
+    transition-duration: 120ms;
+}
+
+.cubie-clip-btn:hover { background-color: rgba(255, 255, 255, 0.20); color: #ffffff; }
+.cubie-clip-btn.on { color: #5ec3ff; }
+
+.cubie-clip-foot {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 9pt;
+    transition-duration: 120ms;
+}
+
+.cubie-clip-foot:hover { background-color: rgba(255, 255, 255, 0.18); }
+.cubie-clip-foot.on { background-color: rgba(94, 195, 255, 0.30); }
