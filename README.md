@@ -6,7 +6,7 @@ An Apple-inspired fluid, translucent liquid-glass Dynamic Island for GNOME Shell
 
 ## Preview
 
-| Collapsed (media playing) | Expanded (notifications) | Cubie app grid |
+| expanded (media playing) | Expanded (status bar) | collapsed pill |
 |---|---|---|
 | ![collapsed](Screenshot%20From%202026-12-11%2019-36-34.png) | ![expanded](Screenshot%20From%202026-12-11%2019-36-43.png) | ![cubie](Screenshot%20From%202026-12-11%2019-37-02.png) |
 
