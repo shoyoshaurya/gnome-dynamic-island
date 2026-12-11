@@ -10,7 +10,24 @@ An Apple-inspired fluid, translucent liquid-glass Dynamic Island for GNOME Shell
 |---|---|---|
 | ![collapsed](island-images/Screenshot%20From%202026-12-11%2019-36-34.png) | ![expanded](island-images/Screenshot%20From%202026-12-11%2019-36-43.png) | ![cubie](island-images/Screenshot%20From%202026-12-11%2019-37-02.png) |
 
-> Screenshots live in [`island-images/`](./island-images).
+### Full screenshot gallery
+
+![1](island-images/Screenshot%20From%202026-11-28%2018-51-40.png)
+![2](island-images/Screenshot%20From%202026-12-06%2009-39-53.png)
+![3](island-images/Screenshot%20From%202026-12-06%2019-16-37.png)
+![4](island-images/Screenshot%20From%202026-12-06%2019-16-49.png)
+![5](island-images/Screenshot%20From%202026-12-06%2019-16-55.png)
+![6](island-images/Screenshot%20From%202026-12-11%2019-36-34.png)
+![7](island-images/Screenshot%20From%202026-12-11%2019-36-43.png)
+![8](island-images/Screenshot%20From%202026-12-11%2019-36-51.png)
+![9](island-images/Screenshot%20From%202026-12-11%2019-36-56.png)
+![10](island-images/Screenshot%20From%202026-12-11%2019-37-02.png)
+![11](island-images/Screenshot%20From%202026-12-11%2019-37-13.png)
+![12](island-images/Screenshot%20From%202026-12-11%2019-37-52.png)
+![13](island-images/Screenshot%20From%202026-12-11%2019-38-00.png)
+![14](island-images/Screenshot%20From%202026-12-11%2019-38-29.png)
+
+> All screenshots live in [`island-images/`](./island-images).
 
 ---
 
